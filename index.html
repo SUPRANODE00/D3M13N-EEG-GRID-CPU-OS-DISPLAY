@@ -48,7 +48,7 @@
 // the full CPU/OS circuitry; this page is only the screen.
 const prog = [
   ["LDI",1,1],["OUT",6,1],["LDI",3,4],
-  ["IN",2,2],["STORE",2,512],["LDI",0,69],["TRAP",1],["DEC",3],["JNZ",3],
+  ["IN",2,2],["STORE",2,512],["LDI",0,69],["TRAP",1],["DEC",3,0],["JNZ",0,3],
   ["TRAP",5]
 ];
 let regs, pc, halted, consent, seq, mem, screen, cycles;
