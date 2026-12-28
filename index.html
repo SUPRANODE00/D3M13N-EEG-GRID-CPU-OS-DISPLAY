@@ -5,20 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D3M13N EEG Grid CPU OS — Display</title>
 <style>
+  /* Auto-adjustable console screen: Android cellphone, tablet, desktop,
+     television. Fluid type + breakpoint layout + TV overscan safe area. */
   * { box-sizing: border-box; }
-  body { margin:0; background:#000; color:#7df9d4; font-family:ui-monospace,Menlo,Consolas,monospace; }
-  main { max-width:860px; margin:0 auto; padding:20px 16px 32px; }
-  h1 { font-size:20px; letter-spacing:2px; color:#fff; margin:8px 0 2px; }
-  .sub { color:#ff4655; font-size:13px; letter-spacing:1px; margin-bottom:16px; }
-  .screen { border:2px solid #8B0015; border-radius:10px; box-shadow:0 0 24px rgba(255,0,40,.45);
-            background:#020806; padding:16px; min-height:220px; white-space:pre-wrap; font-size:15px; line-height:1.5; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:12px; }
-  .panel { border:1px solid #14532d; border-radius:10px; padding:12px; background:#03110b; font-size:13px; white-space:pre-wrap; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:#000; color:#7df9d4;
+         font-family:ui-monospace,Menlo,Consolas,monospace; }
+  main { width:min(100%, 1600px); margin:0 auto;
+         padding:clamp(10px, 3vw, 40px); }
+  h1 { font-size:clamp(17px, 4.5vw, 40px); letter-spacing:2px;
+       color:#fff; margin:8px 0 2px; overflow-wrap:anywhere; }
+  .sub { color:#ff4655; font-size:clamp(11px, 2.2vw, 20px);
+         letter-spacing:1px; margin-bottom:16px; }
+  .screen { border:2px solid #8B0015; border-radius:10px;
+            box-shadow:0 0 24px rgba(255,0,40,.45); background:#020806;
+            padding:clamp(10px, 2.5vw, 32px);
+            min-height:clamp(150px, 34vh, 520px);
+            white-space:pre-wrap; overflow-wrap:anywhere;
+            font-size:clamp(13px, 2.4vw, 30px); line-height:1.5; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  button { background:#000; color:#7df9d4; border:1px solid #7df9d4;
+           border-radius:8px; font:inherit; cursor:pointer;
+           min-height:48px; min-width:48px;
+           padding:10px clamp(12px, 2.5vw, 30px);
+           font-size:clamp(13px, 2vw, 24px); touch-action:manipulation; }
+  button:hover, button:focus-visible { background:#7df9d4; color:#000;
+           outline:3px solid #ff4655; outline-offset:2px; }
+  .grid { display:grid; gap:12px; margin-top:12px;
+          grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr)); }
+  .panel { border:1px solid #14532d; border-radius:10px; padding:12px;
+           background:#03110b; white-space:pre-wrap; overflow-wrap:anywhere;
+           font-size:clamp(12px, 1.8vw, 22px); }
   .panel b { color:#fff; letter-spacing:1px; }
-  button { background:#000; color:#7df9d4; border:1px solid #7df9d4; border-radius:8px;
-           padding:10px 18px; font:inherit; cursor:pointer; margin:14px 8px 0 0; }
-  button:hover { background:#7df9d4; color:#000; }
-  footer { margin-top:22px; color:#9ca3af; font-size:12px; }
+  footer { margin-top:22px; color:#9ca3af;
+           font-size:clamp(11px, 1.6vw, 18px); }
+  #formfactor { color:#7df9d4; }
+  /* Android cellphone */
+  @media (max-width:600px) {
+    .grid { grid-template-columns:1fr; }
+    .controls button { flex:1 1 42%; }
+    .screen { min-height:38vh; }
+  }
+  /* Tablet */
+  @media (min-width:601px) and (max-width:1024px) {
+    .grid { grid-template-columns:repeat(2, 1fr); }
+    .screen { min-height:36vh; }
+  }
+  /* Desktop */
+  @media (min-width:1025px) and (max-width:1919px) {
+    .grid { grid-template-columns:repeat(3, 1fr); }
+  }
+  /* Television: large type, overscan-safe padding, remote focus ring */
+  @media (min-width:1920px) {
+    main { width:min(100%, 2400px); padding:4vh 5vw; }
+    .grid { grid-template-columns:repeat(3, 1fr); gap:24px; }
+    button { min-height:72px; border-width:2px; }
+    button:focus-visible { outline-width:5px; }
+  }
+  @media (orientation:landscape) and (max-height:500px) {
+    .screen { min-height:44vh; }
+  }
 </style>
 </head>
 <body>
@@ -26,11 +72,12 @@
   <h1>D3M13N EEG GRID CPU OS</h1>
   <div class="sub">EMULATED HARDWARE CONSOLE · SYNTHETIC EEG · DISPLAY ONLY</div>
   <div class="screen" id="screen" aria-label="Emulated console screen">Press BOOT.</div>
-  <div>
+  <div class="controls">
     <button id="boot">BOOT</button>
     <button id="step">STEP</button>
     <button id="run">RUN DEMO</button>
     <button id="reset">RESET</button>
+    <button id="full">FULLSCREEN</button>
   </div>
   <div class="grid">
     <div class="panel"><b>CPU</b>
@@ -41,7 +88,7 @@
 <span id="mem">—</span></div>
   </div>
   <footer>by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT" ·
-  Emulated display screen only. No live EEG, no live players, external_actions_enabled=false.</footer>
+  Emulated display screen only. No live EEG, no live players, external_actions_enabled=false. · <span id="formfactor"></span></footer>
 </main>
 <script>
 // Display-side emulation of the demo program. The private repository holds
@@ -88,6 +135,20 @@ document.getElementById("reset").onclick=()=>{reset();
   document.getElementById("screen").textContent="Press BOOT.";};
 document.getElementById("run").onclick=()=>{ boot();
   let n=0; while(!halted && n<500){ step(); n++; } };
+document.getElementById("full").onclick=()=>{
+  const el=document.documentElement;
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(el.requestFullscreen) el.requestFullscreen(); };
+function formFactor(){
+  const w=window.innerWidth;
+  const name = w>=1920 ? "TELEVISION" : w>=1025 ? "DESKTOP" :
+               w>=601 ? "TABLET" : "ANDROID CELLPHONE";
+  document.getElementById("formfactor").textContent =
+    "auto-fit: "+name+" "+w+"x"+window.innerHeight;
+}
+window.addEventListener("resize", formFactor);
+window.addEventListener("orientationchange", formFactor);
+formFactor();
 reset();
 </script>
 </body>
